@@ -63,7 +63,13 @@
       transform: translateY(-2vh);
       text-shadow: 0 4px 28px rgba(255, 188, 74, .18);
       pointer-events: none;
-      animation: arrive 1.8s cubic-bezier(.2,.75,.25,1) both;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .message.visible {
+      visibility: visible;
+      animation: arrive 1.2s cubic-bezier(.2,.75,.25,1) both;
     }
 
     .eyebrow {
@@ -76,16 +82,16 @@
       text-transform: uppercase;
     }
 
-    h1 {
+    .message h1 {
       margin: 0;
       color: var(--ink);
-      font-size: clamp(3.7rem, 11vw, 8.2rem);
+      font-size: clamp(3.1rem, 10vw, 7rem);
       font-weight: 500;
       line-height: .88;
       letter-spacing: -.06em;
     }
 
-    h1 span {
+    .message h1 span {
       display: block;
       margin-top: .16em;
       color: var(--gold);
@@ -94,54 +100,198 @@
       letter-spacing: .02em;
     }
 
+    .love-note {
+      max-width: 520px;
+      margin: 24px auto 0;
+      color: rgba(255, 248, 223, .86);
+      font-size: clamp(.95rem, 2.2vw, 1.12rem);
+      line-height: 1.7;
+    }
+
+    .love-note strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--gold);
+      font-size: .9em;
+      font-style: italic;
+      font-weight: 400;
+    }
+
     .wish {
-      margin: 26px auto 0;
-      color: rgba(255, 248, 223, .78);
+      margin: 18px auto 0;
+      color: rgba(255, 248, 223, .62);
       font-family: Inter, system-ui, sans-serif;
-      font-size: clamp(.78rem, 1.8vw, 1rem);
-      letter-spacing: .08em;
+      font-size: clamp(.68rem, 1.6vw, .84rem);
+      letter-spacing: .12em;
+      text-transform: uppercase;
     }
 
-    .sound {
+    .countdown {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
       z-index: 3;
-      width: 42px;
-      height: 42px;
-      border: 1px solid rgba(255,255,255,.16);
-      border-radius: 50%;
-      background: rgba(8, 13, 36, .48);
-      color: rgba(255,255,255,.82);
-      cursor: pointer;
-      backdrop-filter: blur(8px);
+      top: 39%;
+      left: 50%;
+      color: var(--gold);
+      font-size: clamp(4rem, 13vw, 8rem);
+      line-height: 1;
+      text-shadow: 0 0 38px rgba(255, 215, 106, .55);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: count-in .45s ease-out both;
     }
 
-    .sound:hover { background: rgba(255, 215, 106, .12); }
+    .firework-control {
+      position: fixed;
+      z-index: 4;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      min-width: 190px;
+      padding: 0 12px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: 600 .76rem/1.2 Inter, system-ui, sans-serif;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, .3));
+      transition: opacity .3s;
+    }
+
+    .firework-control:hover:not(:disabled) {
+      filter: drop-shadow(0 0 20px rgba(255, 215, 106, .3));
+    }
+
+    .firework-control:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 5px;
+      border-radius: 16px;
+    }
+
+    .firework-art {
+      display: block;
+      width: 160px;
+      height: 210px;
+      overflow: visible;
+      transform-origin: 50% 50%;
+    }
+
+    .fuse-wire {
+      fill: none;
+      stroke: #ae835c;
+      stroke-width: 5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 3px rgba(255, 183, 84, .35));
+    }
+
+    .fuse-flame {
+      fill: #fff5b0;
+      filter: drop-shadow(0 0 5px #ffba42) drop-shadow(0 0 12px #ff693e);
+      opacity: 0;
+    }
+
+    .firework-control.lit .fuse-flame {
+      opacity: 1;
+      animation: spark-pulse .2s infinite alternate;
+    }
+
+    .firework-control.lit .firework-art {
+      filter: drop-shadow(0 0 16px rgba(255, 168, 75, .75));
+    }
+
+    .firework-control.launching .firework-art {
+      animation: rocket-lift 1s cubic-bezier(.42, 0, .75, .35) forwards;
+      pointer-events: none;
+    }
+
+    .firework-control:disabled { cursor: default; }
 
     @keyframes arrive {
       from { opacity: 0; transform: translateY(25px) scale(.96); }
       to { opacity: 1; transform: translateY(-2vh) scale(1); }
     }
 
+    @keyframes count-in {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes spark-pulse {
+      from { r: 5px; opacity: .75; }
+      to { r: 9px; opacity: 1; }
+    }
+
+    @keyframes rocket-lift {
+      to {
+        opacity: 0;
+        transform: translateY(-55vh) scale(.36) rotate(9deg);
+      }
+    }
+
     @media (max-width: 520px) {
-      .wish { margin-top: 18px; }
+      .love-note { margin-top: 18px; }
+      .wish { margin-top: 12px; }
       .eyebrow { letter-spacing: .32em; }
+      .firework-art { width: 145px; height: 190px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .message { animation: none; }
+      .message.visible { animation: none; opacity: 1; }
+      .firework-control.launching .firework-art { animation-duration: .2s; }
+      .firework-control.lit .fuse-flame { animation: none; }
     }
   </style>
 </head>
 <body>
   <main class="sky">
     <canvas id="fireworks" aria-hidden="true"></canvas>
-    <section class="message" aria-label="New Year message">
-      <p class="eyebrow">Welcome to</p>
-      <h1>2027 <span>A new beginning</span></h1>
-      <p class="wish">May this year bring you joy, courage &amp; wonder</p>
+    <section class="message" id="message" aria-label="New Year message" aria-live="polite">
+      <p class="eyebrow">A little wish for you</p>
+      <h1>Happy New Year<span>2027</span></h1>
+      <p class="love-note">
+        <strong>To my favorite person,</strong>
+        Every new year feels brighter with you in it. Thank you for all the little
+        moments, the laughter, and the love we share. Here's to making beautiful
+        memories together, this year and always. I love you.
+      </p>
+      <p class="wish">With all my heart</p>
     </section>
+    <div class="countdown" id="countdown" aria-live="assertive" hidden></div>
+    <button class="firework-control" id="ignite" type="button" aria-label="Tap the firework fuse to start a three-second countdown">
+      <svg class="firework-art" viewBox="0 0 200 240" role="img" aria-label="A colorful firework rocket with a fuse">
+        <defs>
+          <linearGradient id="shell" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#fff1a8" />
+            <stop offset=".48" stop-color="#ffb84c" />
+            <stop offset="1" stop-color="#ed5c68" />
+          </linearGradient>
+          <linearGradient id="fin" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#b9e7ff" />
+            <stop offset="1" stop-color="#8575df" />
+          </linearGradient>
+          <radialGradient id="flame">
+            <stop offset="0" stop-color="#fffbd0" />
+            <stop offset=".35" stop-color="#ffd65d" />
+            <stop offset="1" stop-color="#ff704c" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <path d="M127 133 C165 139 139 187 174 196" class="fuse-wire" />
+        <path d="M77 150 L53 176 L78 166 Z" fill="url(#fin)" />
+        <path d="M123 150 L147 176 L122 166 Z" fill="url(#fin)" />
+        <path d="M78 83 L122 83 L122 157 Q100 177 78 157 Z" fill="url(#shell)" stroke="#ffe3a0" stroke-width="2" />
+        <path d="M100 24 C119 44 129 65 129 93 L71 93 C71 65 81 44 100 24Z" fill="url(#shell)" stroke="#fff0b2" stroke-width="2" />
+        <path d="M73 94 H127 M78 117 H122" stroke="#fff2cb" stroke-width="4" opacity=".85" />
+        <path d="M86 160 Q100 183 114 160 Q110 190 100 201 Q90 189 86 160Z" fill="url(#flame)" />
+        <circle class="fuse-flame" cx="128" cy="133" r="7">
+          <animateMotion id="fuseBurnMotion" begin="indefinite" dur="3s" fill="freeze" path="M0 0 C38 6 12 54 46 63" />
+        </circle>
+      </svg>
+      <span id="button-label">Tap the fuse</span>
+    </button>
   </main>
 
   <script>
@@ -149,9 +299,17 @@
     const ctx = canvas.getContext("2d");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width, height, dpr, raf;
+    let countdownTimer;
+    let showTimer;
+    let launchTimer;
+    let launchStopTimer;
     const rockets = [];
     const particles = [];
     const colors = ["#ffd76a", "#ff8c73", "#a8dbff", "#d0aaff", "#fff5b8", "#8ff3cf"];
+    const igniteButton = document.getElementById("ignite");
+    const buttonLabel = document.getElementById("button-label");
+    const countdown = document.getElementById("countdown");
+    const message = document.getElementById("message");
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -163,14 +321,16 @@
     }
 
     class Rocket {
-      constructor() {
-        this.x = width * (.12 + Math.random() * .76);
-        this.y = height + 10;
-        this.tx = this.x + (Math.random() - .5) * 180;
-        this.ty = height * (.16 + Math.random() * .48);
-        this.vx = (this.tx - this.x) / (48 + Math.random() * 28);
-        this.vy = (this.ty - this.y) / (48 + Math.random() * 28);
+      constructor({ startX, startY, targetX, targetY, onExplode } = {}) {
+        this.x = startX ?? width * (.12 + Math.random() * .76);
+        this.y = startY ?? height + 10;
+        this.tx = targetX ?? this.x + (Math.random() - .5) * 180;
+        this.ty = targetY ?? height * (.16 + Math.random() * .48);
+        const frames = 48 + Math.random() * 12;
+        this.vx = (this.tx - this.x) / frames;
+        this.vy = (this.ty - this.y) / frames;
         this.color = colors[(Math.random() * colors.length) | 0];
+        this.onExplode = onExplode;
         this.dead = false;
         this.trail = [];
       }
@@ -184,6 +344,7 @@
         if (this.y <= this.ty || this.vy >= 1) {
           this.dead = true;
           burst(this.x, this.y, this.color);
+          if (this.onExplode) this.onExplode();
         }
       }
 
@@ -246,6 +407,67 @@
       }
     }
 
+    function startCelebration() {
+      clearInterval(countdownTimer);
+      clearTimeout(showTimer);
+      clearInterval(launchTimer);
+      clearTimeout(launchStopTimer);
+      rockets.length = 0;
+      particles.length = 0;
+      message.classList.remove("visible");
+      countdown.hidden = false;
+      igniteButton.disabled = true;
+      igniteButton.classList.remove("done", "launching");
+      igniteButton.classList.add("lit");
+      document.getElementById("fuseBurnMotion").beginElement();
+      buttonLabel.textContent = "Fuse is lit...";
+
+      let seconds = 3;
+      countdown.textContent = seconds;
+      countdownTimer = setInterval(() => {
+        seconds -= 1;
+        if (seconds > 0) {
+          countdown.textContent = seconds;
+          countdown.style.animation = "none";
+          requestAnimationFrame(() => countdown.style.animation = "");
+          return;
+        }
+
+        clearInterval(countdownTimer);
+        countdown.hidden = true;
+        igniteButton.classList.remove("lit");
+        igniteButton.classList.add("launching");
+        buttonLabel.textContent = "Here it goes!";
+
+        const startY = height - (innerWidth <= 520 ? 175 : 190);
+        const targetY = height * .27;
+        const explode = () => {
+          showTimer = setTimeout(() => {
+            message.classList.add("visible");
+            buttonLabel.textContent = "Light another fuse";
+            igniteButton.classList.remove("launching");
+            igniteButton.classList.add("done");
+            igniteButton.disabled = false;
+            launchTimer = setInterval(() => rockets.push(new Rocket()), reducedMotion ? 1800 : 1150);
+            launchStopTimer = setTimeout(() => clearInterval(launchTimer), 12000);
+          }, reducedMotion ? 150 : 550);
+        };
+
+        if (reducedMotion) {
+          burst(width * .5, targetY, "#ffd76a");
+          explode();
+        } else {
+          rockets.push(new Rocket({
+            startX: width * .5,
+            startY,
+            targetX: width * .5,
+            targetY,
+            onExplode: explode
+          }));
+        }
+      }, 1000);
+    }
+
     function animate() {
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = "rgba(8, 13, 36, .12)";
@@ -266,17 +488,8 @@
     }
 
     addEventListener("resize", resize);
+    igniteButton.addEventListener("click", startCelebration);
     resize();
-
-    if (!reducedMotion) {
-      setTimeout(() => burst(width * .5, height * .38, "#ffd76a"), 350);
-      setInterval(() => {
-        rockets.push(new Rocket());
-        if (Math.random() > .72) rockets.push(new Rocket());
-      }, 820);
-    } else {
-      burst(width * .5, height * .38, "#ffd76a");
-    }
     animate();
   </script>
 </body>
