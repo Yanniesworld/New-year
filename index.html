@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%22.9em%22 font-size=%2264%22>🎆</text></svg>" />
+  <title>Happy New Year</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff8df;
+      --gold: #ffd76a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #080d24;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sky {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 115%, rgba(69, 70, 153, .38), transparent 38%),
+        linear-gradient(180deg, #050817 0%, #0b1232 62%, #171640 100%);
+    }
+
+    .sky::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.9) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255,255,255,.55) 0 1px, transparent 1.5px);
+      background-size: 137px 137px, 211px 211px;
+      background-position: 20px 18px, 90px 80px;
+      opacity: .38;
+    }
+
+    .message {
+      position: relative;
+      z-index: 2;
+      width: min(88vw, 760px);
+      text-align: center;
+      transform: translateY(-2vh);
+      text-shadow: 0 4px 28px rgba(255, 188, 74, .18);
+      pointer-events: none;
+      animation: arrive 1.8s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--gold);
+      font-family: Inter, system-ui, sans-serif;
+      font-size: clamp(.68rem, 1.5vw, .86rem);
+      font-weight: 700;
+      letter-spacing: .48em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(3.7rem, 11vw, 8.2rem);
+      font-weight: 500;
+      line-height: .88;
+      letter-spacing: -.06em;
+    }
+
+    h1 span {
+      display: block;
+      margin-top: .16em;
+      color: var(--gold);
+      font-size: .34em;
+      font-style: italic;
+      letter-spacing: .02em;
+    }
+
+    .wish {
+      margin: 26px auto 0;
+      color: rgba(255, 248, 223, .78);
+      font-family: Inter, system-ui, sans-serif;
+      font-size: clamp(.78rem, 1.8vw, 1rem);
+      letter-spacing: .08em;
+    }
+
+    .sound {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 3;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      background: rgba(8, 13, 36, .48);
+      color: rgba(255,255,255,.82);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .sound:hover { background: rgba(255, 215, 106, .12); }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(25px) scale(.96); }
+      to { opacity: 1; transform: translateY(-2vh) scale(1); }
+    }
+
+    @media (max-width: 520px) {
+      .wish { margin-top: 18px; }
+      .eyebrow { letter-spacing: .32em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .message { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sky">
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <section class="message" aria-label="New Year message">
+      <p class="eyebrow">Welcome to</p>
+      <h1>2027 <span>A new beginning</span></h1>
+      <p class="wish">May this year bring you joy, courage &amp; wonder</p>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width, height, dpr, raf;
+    const rockets = [];
+    const particles = [];
+    const colors = ["#ffd76a", "#ff8c73", "#a8dbff", "#d0aaff", "#fff5b8", "#8ff3cf"];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = innerWidth;
+      height = innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    class Rocket {
+      constructor() {
+        this.x = width * (.12 + Math.random() * .76);
+        this.y = height + 10;
+        this.tx = this.x + (Math.random() - .5) * 180;
+        this.ty = height * (.16 + Math.random() * .48);
+        this.vx = (this.tx - this.x) / (48 + Math.random() * 28);
+        this.vy = (this.ty - this.y) / (48 + Math.random() * 28);
+        this.color = colors[(Math.random() * colors.length) | 0];
+        this.dead = false;
+        this.trail = [];
+      }
+
+      update() {
+        this.trail.push({ x: this.x, y: this.y, life: 1 });
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += .012;
+        this.trail.forEach(t => t.life *= .94);
+        if (this.y <= this.ty || this.vy >= 1) {
+          this.dead = true;
+          burst(this.x, this.y, this.color);
+        }
+      }
+
+      draw() {
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < this.trail.length; i++) {
+          const t = this.trail[i];
+          if (i === 0) ctx.moveTo(t.x, t.y);
+          else ctx.lineTo(t.x, t.y);
+        }
+        ctx.globalAlpha = .7;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color, angle, speed) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.life = 1;
+        this.decay = .012 + Math.random() * .012;
+        this.size = .9 + Math.random() * 1.5;
+        this.spark = Math.random() > .65;
+      }
+
+      update() {
+        this.vx *= .982;
+        this.vy = this.vy * .982 + .025;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= this.decay;
+      }
+
+      draw() {
+        ctx.globalAlpha = Math.max(0, this.life);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        if (this.spark) {
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(this.x - .5, this.y - .5, 1, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function burst(x, y, color) {
+      const count = reducedMotion ? 24 : 68;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * .08;
+        const speed = 1.7 + Math.random() * 4.1;
+        particles.push(new Particle(x, y, color, angle, speed));
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(8, 13, 36, .12)";
+      ctx.fillRect(0, 0, width, height);
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        rockets[i].update();
+        rockets[i].draw();
+        if (rockets[i].dead) rockets.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].life <= 0) particles.splice(i, 1);
+      }
+
+      raf = requestAnimationFrame(animate);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+
+    if (!reducedMotion) {
+      setTimeout(() => burst(width * .5, height * .38, "#ffd76a"), 350);
+      setInterval(() => {
+        rockets.push(new Rocket());
+        if (Math.random() > .72) rockets.push(new Rocket());
+      }, 820);
+    } else {
+      burst(width * .5, height * .38, "#ffd76a");
+    }
+    animate();
+  </script>
+</body>
+</html>
