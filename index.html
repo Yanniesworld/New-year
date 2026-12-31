@@ -140,6 +140,37 @@
       animation: count-in .45s ease-out both;
     }
 
+    .pop-video-frame {
+      position: fixed;
+      z-index: 3;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      width: min(78vw, 360px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid rgba(255, 215, 106, .52);
+      border-radius: 16px;
+      background: #080d24;
+      box-shadow: 0 0 30px rgba(255, 188, 74, .2);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-50%) scale(.94);
+      transition: opacity .45s ease, transform .45s ease, visibility .45s;
+    }
+
+    .pop-video-frame.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .pop-video-frame iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     .firework-control {
       position: fixed;
       z-index: 4;
@@ -261,6 +292,15 @@
       <p class="wish">With all my heart</p>
     </section>
     <div class="countdown" id="countdown" aria-live="assertive" hidden></div>
+    <div class="pop-video-frame" id="pop-video-frame" aria-hidden="true">
+      <iframe
+        id="pop-video"
+        title="New Year celebration video"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    </div>
     <button class="firework-control" id="ignite" type="button" aria-label="Tap the firework fuse to start a three-second countdown">
       <svg class="firework-art" viewBox="0 0 200 240" role="img" aria-label="A colorful firework rocket with a fuse">
         <defs>
@@ -312,6 +352,8 @@
     const buttonLabel = document.getElementById("button-label");
     const countdown = document.getElementById("countdown");
     const message = document.getElementById("message");
+    const popVideoFrame = document.getElementById("pop-video-frame");
+    const popVideo = document.getElementById("pop-video");
 
     function getAudioContext() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -375,6 +417,12 @@
       gain.connect(context.destination);
       boom.start(now);
       boom.stop(now + .7);
+    }
+
+    function showPopVideo() {
+      popVideoFrame.classList.add("visible");
+      popVideoFrame.setAttribute("aria-hidden", "false");
+      popVideo.src = "https://www.youtube-nocookie.com/embed/8i-gCKm6JZk?autoplay=1&mute=1&playsinline=1&controls=1&rel=0";
     }
 
     function resize() {
@@ -481,6 +529,9 @@
       rockets.length = 0;
       particles.length = 0;
       message.classList.remove("visible");
+      popVideoFrame.classList.remove("visible");
+      popVideoFrame.setAttribute("aria-hidden", "true");
+      popVideo.removeAttribute("src");
       countdown.hidden = false;
       igniteButton.disabled = true;
       igniteButton.classList.remove("done", "launching");
@@ -510,6 +561,7 @@
         const targetY = height * .27;
         const explode = () => {
           playExplosionSound();
+          showPopVideo();
           showTimer = setTimeout(() => {
             message.classList.add("visible");
             buttonLabel.textContent = "Light another fuse";
