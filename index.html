@@ -303,6 +303,8 @@
     let showTimer;
     let launchTimer;
     let launchStopTimer;
+    let audioContext;
+    let noiseBuffer;
     const rockets = [];
     const particles = [];
     const colors = ["#ffd76a", "#ff8c73", "#a8dbff", "#d0aaff", "#fff5b8", "#8ff3cf"];
@@ -310,6 +312,70 @@
     const buttonLabel = document.getElementById("button-label");
     const countdown = document.getElementById("countdown");
     const message = document.getElementById("message");
+
+    function getAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+
+      if (!audioContext) {
+        audioContext = new AudioContextClass();
+        noiseBuffer = audioContext.createBuffer(
+          1,
+          audioContext.sampleRate * 1.5,
+          audioContext.sampleRate
+        );
+        const samples = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) {
+          samples[i] = Math.random() * 2 - 1;
+        }
+      }
+
+      if (audioContext.state === "suspended") audioContext.resume();
+      return audioContext;
+    }
+
+    function playNoise(duration, volume, filterType, cutoff) {
+      const context = getAudioContext();
+      if (!context) return;
+
+      const now = context.currentTime;
+      const source = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      source.buffer = noiseBuffer;
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(cutoff, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(context.destination);
+      source.start(now);
+      source.stop(now + duration);
+    }
+
+    function playFuseSound() {
+      playNoise(.65, .16, "highpass", 1800);
+    }
+
+    function playExplosionSound() {
+      const context = getAudioContext();
+      if (!context) return;
+
+      playNoise(.8, .38, "lowpass", 850);
+      const now = context.currentTime;
+      const boom = context.createOscillator();
+      const gain = context.createGain();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(105, now);
+      boom.frequency.exponentialRampToValueAtTime(38, now + .65);
+      gain.gain.setValueAtTime(.5, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .7);
+      boom.connect(gain);
+      gain.connect(context.destination);
+      boom.start(now);
+      boom.stop(now + .7);
+    }
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -419,6 +485,7 @@
       igniteButton.disabled = true;
       igniteButton.classList.remove("done", "launching");
       igniteButton.classList.add("lit");
+      playFuseSound();
       document.getElementById("fuseBurnMotion").beginElement();
       buttonLabel.textContent = "Fuse is lit...";
 
@@ -442,6 +509,7 @@
         const startY = height - (innerWidth <= 520 ? 175 : 190);
         const targetY = height * .27;
         const explode = () => {
+          playExplosionSound();
           showTimer = setTimeout(() => {
             message.classList.add("visible");
             buttonLabel.textContent = "Light another fuse";
